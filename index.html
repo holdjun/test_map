@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<title>自驾行程地图 · 目录</title>
+<style>
+  :root{
+    --bg:#f7f5f0; --card:#fff; --ink:#1f2328; --mut:#7a828e; --line:#e9e6de;
+    --shadow:0 2px 14px rgba(0,0,0,.06); --tag-bg:#f2f4f7; --tag-ink:#475467;
+  }
+  @media (prefers-color-scheme:dark){ :root{
+    --bg:#101218; --card:#1a1d24; --ink:#e8eaef; --mut:#949ca8; --line:#292e39;
+    --shadow:0 4px 18px rgba(0,0,0,.45); --tag-bg:#232834; --tag-ink:#b8c1cf;
+  }}
+  *{ box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
+  body{
+    margin:0; min-height:100dvh; background:var(--bg); color:var(--ink);
+    font-family:-apple-system,"PingFang SC","Microsoft YaHei",sans-serif;
+    padding:calc(28px + env(safe-area-inset-top)) 16px calc(32px + env(safe-area-inset-bottom));
+  }
+  main{ max-width:560px; margin:0 auto; }
+  h1{ margin:0 0 6px; font-size:22px; letter-spacing:.2px; }
+  .sub{ margin:0 0 22px; font-size:13px; color:var(--mut); }
+  .list{ display:flex; flex-direction:column; gap:14px; }
+  a.item{
+    display:block; text-decoration:none; color:inherit; background:var(--card);
+    border:1px solid var(--line); border-radius:18px; padding:18px 18px 16px;
+    box-shadow:var(--shadow); transition:transform .12s ease; position:relative; overflow:hidden;
+  }
+  a.item:active{ transform:scale(.985); }
+  a.item::before{ content:""; position:absolute; left:0; top:0; bottom:0; width:4px; background:var(--accent); }
+  .top{ display:flex; align-items:baseline; justify-content:space-between; gap:10px; }
+  .title{ font-size:16.5px; font-weight:700; }
+  .date{ font-size:12px; font-weight:600; color:var(--accent); white-space:nowrap; }
+  .desc{ margin-top:6px; font-size:13px; color:var(--mut); line-height:1.55; }
+  .tags{ margin-top:10px; display:flex; flex-wrap:wrap; gap:6px; }
+  .tag{ font-size:11px; background:var(--tag-bg); color:var(--tag-ink); padding:3px 9px; border-radius:999px; font-weight:600; }
+</style>
+</head>
+<body>
+<main>
+  <h1>行程地图</h1>
+  <p class="sub">交互式路线地图与逐段高德导航</p>
+  <div class="list" id="list"></div>
+</main>
+<script>
+fetch('./trips/manifest.json')
+  .then(r => r.json())
+  .then(items => {
+    document.getElementById('list').innerHTML = items.map(t => `
+      <a class="item" style="--accent:${t.accent}" href="./trip.html?id=${encodeURIComponent(t.id)}">
+        <div class="top">
+          <span class="title">${t.title}</span>
+          <span class="date">${t.date}</span>
+        </div>
+        <div class="desc">${t.desc}</div>
+        <div class="tags">${t.tags.map(x => `<span class="tag">${x}</span>`).join('')}</div>
+      </a>`).join('');
+  });
+</script>
+</body>
+</html>
